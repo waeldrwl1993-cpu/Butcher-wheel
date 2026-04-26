@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>دولاب Butcher.#.1</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #2d1b0e 0%, #1a0f06 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* تأثير خلفية متحركة (نار/لحم) */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(255,80,40,0.15) 0%, transparent 50%);
+            pointer-events: none;
+            animation: fireGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes fireGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(0,0,0,0.7);
+            border-radius: 60px;
+            padding: 25px 20px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5), 0 0 0 2px rgba(255,100,50,0.3);
+            border: 1px solid rgba(255,100,50,0.5);
+            max-width: 480px;
+            width: 100%;
+        }
+
+        /* شعار الملحمة */
+        .butcher-logo {
+            background: linear-gradient(135deg, #8B0000, #CD5C5C);
+            padding: 12px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            animation: logoPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+            50% { transform: scale(1.02); box-shadow: 0 5px 25px rgba(255,80,40,0.5); }
+        }
+
+        .butcher-logo h1 {
+            color: #FFD700;
+            font-size: 1.8rem;
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            letter-spacing: 2px;
+        }
+
+        .butcher-logo p {
+            color: white;
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .points-display {
+            background: linear-gradient(135deg, #1a0f06, #2d1b0e);
+            border-radius: 40px;
+            padding: 12px 25px;
+            margin-bottom: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 1px solid #FF6347;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .points-display span {
+            background: #00000066;
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 1.5rem;
+            color: #FFD700;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+        }
+
+        @media (min-width: 480px) {
+            .wheel-container {
+                width: 350px;
+                height: 350px;
+            }
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 50%;
+            box-shadow: 0 0 0 8px #2d1b0e, 0 0 0 12px #FF6347, 0 20px 40px rgba(0,0,0,0.5);
+            transition: filter 0.3s;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 25px solid transparent;
+            border-right: 25px solid transparent;
+            border-top: 60px solid #FFD700;
+            z-index: 10;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
+        }
+
+        .pointer::after {
+            content: "▼";
+            position: absolute;
+            top: -55px;
+            left: -15px;
+            color: #8B0000;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        button {
+            background: linear-gradient(45deg, #FF4500, #8B0000);
+            border: none;
+            color: #FFD700;
+            padding: 18px 45px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            font-family: 'Cairo', sans-serif;
+            border-radius: 60px;
+            cursor: pointer;
+            margin: 20px 10px;
+            transition: all 0.2s;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        button:active {
+            transform: scale(0.96);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            transform: none;
+        }
+
+        .result {
+            background: linear-gradient(135deg, #1a0f06, #2d1b0e);
+            border-radius: 50px;
+            padding: 15px 20px;
+            margin-top: 20px;
+            color: #FFD700;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: 1px solid #FF6347;
+            transition: all 0.3s;
+        }
+
+        /* تأثيرات الربح */
+        .result.winner {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #8B0000;
+            animation: winnerGlow 0.5s ease-in-out 3;
+            box-shadow: 0 0 30px #FFD700;
+        }
+
+        @keyframes winnerGlow {
+            0%, 100% { transform: scale(1); text-shadow: 0 0 0px #FFD700; }
+            50% { transform: scale(1.05); text-shadow: 0 0 20px #FFD700; }
+        }
+
+        .spins-left {
+            color: #aaa;
+            margin-top: 15px;
+            font-size: 1rem;
+            background: rgba(0,0,0,0.5);
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+        }
+
+        /* انفجار نجمي عند الربح */
+        .fireworks {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: #FFD700;
+            border-radius: 50%;
+            animation: explode 1s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(30);
+                opacity: 0;
+            }
+        }
+
+        @keyframes spinWin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="butcher-logo">
+        <h1>🥩 Butcher.#.1 🥩</h1>
+        <p>جزارة الفاخرة - جودة وثقة</p>
+    </div>
+    <div class="points-display">
+        🏅 نقاطي: <span id="points">0</span>
+    </div>
+    <div class="wheel-container">
+        <canvas id="wheelCanvas" width="500" height="500"></canvas>
+        <div class="pointer"></div>
+    </div>
+    <button id="spinBtn">🎡 أدر الدولاب 🎡</button>
+    <div id="result" class="result">✨ اضغط زر الدوران ✨</div>
+    <div class="spins-left">🎯 ضربات متاحة: <span id="spinsLeft">0</span></div>
+</div>
+
+<script>
+    // أقسام الدولاب حسب النسب الجديدة
+    // 9 أقسام: 90% خاسر، 5% 200غ لحم، 4% 200غ لية، 1% 1كجم لحم
+    const SECTIONS = [
+        { name: "😢 حظ أوفر", prize: "nothing", color: "#8B0000", percent: 0 },
+        { name: "🥩 200غ لحم", prize: "200g_meat", color: "#CD5C5C", percent: 5 },
+        { name: "😢 حظ أوفر", prize: "nothing", color: "#8B0000", percent: 0 },
+        { name: "🍖 200غ لية", prize: "200g_liver", color: "#FF8C00", percent: 4 },
+        { name: "😢 حظ أوفر", prize: "nothing", color: "#8B0000", percent: 0 },
+        { name: "😢 حظ أوفر", prize: "nothing", color: "#8B0000", percent: 0 },
+        { name: "🏆 1كجم لحم", prize: "1kg_meat", color: "#FFD700", percent: 1 },
+        { name: "😢 حظ أوفر", prize: "nothing", color: "#8B0000", percent: 0 },
+        { name: "😢 حظ أوفر", prize: "nothing", color: "#8B0000", percent: 0 }
+    ];
+
+    const SEG_COUNT = SECTIONS.length;
+    const ANGLE_PER_SEG = (Math.PI * 2) / SEG_COUNT;
+
+    let currentRotation = 0;
+    let isSpinning = false;
+    let currentUser = null;
+    let points = 0;
+    let spinsAvailable = 0;
+
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // دالة رسم الدولاب مع تأثيرات
+    function drawWheel() {
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const radius = canvas.width / 2;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < SEG_COUNT; i++) {
+            const startAngle = currentRotation + i * ANGLE_PER_SEG;
+            const endAngle = startAngle + ANGLE_PER_SEG;
+            
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+            
+            // تدرج ألوان جميل
+            const grad = ctx.createLinearGradient(
+                centerX + Math.cos(startAngle) * radius * 0.5,
+                centerY + Math.sin(startAngle) * radius * 0.5,
+                centerX + Math.cos(endAngle) * radius,
+                centerY + Math.sin(endAngle) * radius
+            );
+            grad.addColorStop(0, SECTIONS[i].color);
+            grad.addColorStop(1, SECTIONS[i].color + "cc");
+            ctx.fillStyle = grad;
+            ctx.fill();
+            
+            ctx.strokeStyle = "#FFD700";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(centerX, centerY);
+            ctx.rotate(startAngle + ANGLE_PER_SEG / 2);
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "white";
+            ctx.font = "bold 13px 'Cairo', 'Segoe UI'";
+            ctx.shadowBlur = 3;
+            ctx.shadowColor = "black";
+            
+            let text = SECTIONS[i].name;
+            if (text.length > 12) text = text.substring(0, 10) + "..";
+            ctx.fillText(text, radius * 0.7, 0);
+            ctx.restore();
+        }
+
+        // الدائرة الداخلية
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius * 0.12, 0, Math.PI * 2);
+        ctx.fillStyle = "#FFD700";
+        ctx.fill();
+        ctx.shadowBlur = 0;
+    }
+
+    // تأثير انفجار عند الربح
+    function showFireworks() {
+        const fireworksDiv = document.createElement('div');
+        fireworksDiv.className = 'fireworks';
+        document.body.appendChild(fireworksDiv);
+        
+        for (let i = 0; i < 30; i++) {
+            const firework = document.createElement('div');
+            firework.className = 'firework';
+            firework.style.left = Math.random() * window.innerWidth + 'px';
+            firework.style.top = Math.random() * window.innerHeight + 'px';
+            firework.style.backgroundColor = ['#FFD700', '#FFA500', '#FF6347', '#FF4500'][Math.floor(Math.random() * 4)];
+            firework.style.width = Math.random() * 10 + 5 + 'px';
+            firework.style.height = firework.style.width;
+            fireworksDiv.appendChild(firework);
+            
+            setTimeout(() => firework.remove(), 1000);
+        }
+        setTimeout(() => fireworksDiv.remove(), 1200);
+    }
+
+    function showConfetti() {
+        const canvas = document.createElement('canvas');
+        canvas.style.position = 'fixed';
+        canvas.style.top = '0';
+        canvas.style.left = '0';
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        canvas.style.pointerEvents = 'none';
+        canvas.style.zIndex = '1000';
+        document.body.appendChild(canvas);
+        
+        const ctxCanvas = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let particles = [];
+        for (let i = 0; i < 100; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 8,
+                vy: (Math.random() - 0.5) * 8 - 5,
+                size: Math.random() * 8 + 4,
+                color: ['#FFD700', '#FFA500', '#FF6347', '#FF4500'][Math.floor(Math.random() * 4)]
+            });
+        }
+        
+        let animFrame;
+        function animateConfetti() {
+            ctxCanvas.clearRect(0, 0, canvas.width, canvas.height);
+            let remaining = 0;
+            for (let p of particles) {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.2;
+                if (p.y < canvas.height + 50) remaining++;
+                ctxCanvas.fillStyle = p.color;
+                ctxCanvas.fillRect(p.x, p.y, p.size, p.size);
+            }
+            if (remaining > 0) {
+                animFrame = requestAnimationFrame(animateConfetti);
+            } else {
+                canvas.remove();
+            }
+        }
+        animateConfetti();
+        setTimeout(() => cancelAnimationFrame(animFrame), 2000);
+    }
+
+    function getWinner(rotation) {
+        let rawAngle = (Math.PI * 2 - (rotation % (Math.PI * 2))) % (Math.PI * 2);
+        let segmentIndex = Math.floor(rawAngle / ANGLE_PER_SEG);
+        return SECTIONS[segmentIndex];
+    }
+
+    function spinWheel() {
+        if (isSpinning) return;
+        if (spinsAvailable <= 0) {
+            document.getElementById('result').innerHTML = "❌ لا توجد ضربات متاحة! اشترِ من المحل لتحصل على 5 ضربات.";
+            return;
+        }
+
+        isSpinning = true;
+        document.getElementById('spinBtn').disabled = true;
+        
+        spinsAvailable--;
+        document.getElementById('spinsLeft').innerText = spinsAvailable;
+        
+        const spinAngle = Math.PI * 2 * 6 + Math.random() * Math.PI * 2;
+        const targetRotation = currentRotation + spinAngle;
+        const startRotation = currentRotation;
+        const startTime = performance.now();
+        const duration = 2500;
+
+        function animate(now) {
+            const elapsed = now - startTime;
+            const t = Math.min(1, elapsed / duration);
+            const easeOutCubic = 1 - Math.pow(1 - t, 4);
+            currentRotation = startRotation + spinAngle * easeOutCubic;
+            drawWheel();
+            
+            if (t < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                currentRotation = targetRotation % (Math.PI * 2);
+                drawWheel();
+                
+                const winner = getWinner(currentRotation);
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerHTML = `✨ النتيجة: ${winner.name} ✨`;
+                
+                if (winner.prize !== "nothing") {
+                    resultDiv.classList.add('winner');
+                    showFireworks();
+                    showConfetti();
+                    setTimeout(() => resultDiv.classList.remove('winner'), 1500);
+                }
+                
+                if (currentUser) {
+                    fetch(`https://api.telegram.org/bot<YOUR_BOT_TOKEN>/sendMessage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: currentUser,
+                            text: `SPIN_RESULT:${winner.prize}:${winner.name}`
+                        })
+                    }).catch(console.error);
+                }
+                
+                isSpinning = false;
+                document.getElementById('spinBtn').disabled = false;
+            }
+        }
+        
+        requestAnimationFrame(animate);
+    }
+
+    window.Telegram.WebApp.ready();
+    currentUser = window.Telegram.WebApp.initDataUnsafe?.user?.id;
+    window.Telegram.WebApp.expand();
+    
+    document.getElementById('spinBtn').onclick = spinWheel;
+    
+    window.updateData = function(data) {
+        points = data.points || 0;
+        spinsAvailable = data.spins || 0;
+        document.getElementById('points').innerText = points;
+        document.getElementById('spinsLeft').innerText = spinsAvailable;
+    };
+    
+    drawWheel();
+</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</body>
+  </html>
